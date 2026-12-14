@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中文排版規則 CJK Typesetting Rules</title>
+<style>
+:root{--bg:#f7f3ea;--paper:#fffdf7;--ink:#26221c;--mut:#7d7466;--acc:#b3382c;--acc2:#20504a;--line:#e3d9c6;--bad:#c0392b;--ok:#1c7c4d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;background:var(--bg);color:var(--ink)}
+header{max-width:1120px;margin:auto;padding:28px 18px 6px}
+h1{margin:0;font-size:clamp(26px,5vw,42px)}h1 span{color:var(--acc);font-size:.55em;display:block;letter-spacing:.18em;text-transform:uppercase;margin-top:4px}
+.sub{color:var(--mut);line-height:1.7;max-width:800px}
+main{max-width:1120px;margin:auto;padding:14px 18px 40px;display:grid;gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{margin:0 0 8px;font-size:19px}.card p{color:var(--mut);line-height:1.65;margin:6px 0}
+.two{display:grid;gap:16px}@media(min-width:900px){.two{grid-template-columns:1fr 1fr}}
+textarea{width:100%;min-height:130px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:16px;line-height:1.7;font-family:inherit;background:#fff}
+label{font-size:13px;color:var(--mut);display:grid;gap:5px;margin:10px 0}
+input[type=range]{accent-color:var(--acc);width:100%}
+button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 15px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--acc2);border:1px solid var(--acc2)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.checks{display:flex;flex-wrap:wrap;gap:16px}.checks label{display:flex;gap:6px;align-items:center;margin:4px 0}
+.typeset{font-family:"Noto Serif TC","Songti TC",serif;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto}
+.tline{display:flex;align-items:center;gap:10px;padding:3px 0;border-bottom:1px dotted #eee2cc;white-space:nowrap}
+.tline .txt{letter-spacing:0}
+.tline .w{font-size:11px;color:var(--mut);font-family:system-ui}
+.tline .bar{height:6px;background:#efe6d2;border-radius:99px;flex:0 0 90px;overflow:hidden}
+.tline .bar i{display:block;height:100%;background:var(--acc2)}
+.tline.bad{background:#fdecea}.tline.bad .w{color:var(--bad);font-weight:700}
+.punct{color:var(--acc);font-weight:700}
+.stat{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.stat div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:118px}
+.stat b{font-size:20px;display:block}.stat span{font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+code{background:#f1e9d8;padding:1px 6px;border-radius:6px}
+.val{color:var(--ink);font-weight:700}
+footer{max-width:1120px;margin:auto;padding:0 18px 34px;color:var(--mut);font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+<h1>中文排版規則<span>CJK Typesetting Rules</span></h1>
+<p class="sub">一個真正執行禁則處理（kinsoku shori）的斷行引擎：句號、逗號、右括號不能出現在行首，左括號不能留在行尾；再加上標點壓縮／懸掛與中西文混排間距（盤古之白），把真實段落排成合乎中文排版慣例的行。</p>
+</header>
+<main>
+<div class="two">
+<section class="card">
+<h2>✍️ 輸入段落</h2>
+<textarea id="input"></textarea>
+<div class="row" style="margin-top:10px">
+<button class="ghost" data-sample="0">範例：散文</button>
+<button class="ghost" data-sample="1">範例：對話與括號</button>
+<button class="ghost" data-sample="2">範例：中英混排</button>
+</div>
+<label>行寬（em，全形字寬）<span class="val" id="widthVal"></span><input type="range" id="widthRange" min="8" max="40" step="1" value="18"></label>
+<label>字級（px）<span class="val" id="fontVal"></span><input type="range" id="fontRange" min="14" max="26" step="1" value="18"></label>
+<div class="checks">
+<label><input type="checkbox" id="optKinsoku" checked> 禁則處理</label>
+<label><input type="checkbox" id="optCompress" checked> 標點壓縮</label>
+<label><input type="checkbox" id="optHang"> 標點懸掛</label>
+<label><input type="checkbox" id="optPangu" checked> 中西文間距（盤古之白）</label>
+</div>
+<p>關閉「禁則處理」可看到天真斷行如何把「。」「」」丟到行首（紅底標示違規行）。</p>
+</section>
+
+<section class="card">
+<h2>📄 排版結果</h2>
+<div class="typeset" id="output"></div>
+<div class="stat" id="stats"></div>
+</section>
+</div>
+
+<section class="card">
+<h2>📏 規則速覽</h2>
+<table><thead><tr><th>規則</th><th>內容</th><th>本引擎做法</th></tr></thead><tbody>
+<tr><td>行首禁則</td><td>、。，．！？；：）】〉》」』… 等不可在行首</td><td>先嘗試標點壓縮塞入本行；不行則把前一字一起推到下一行（追い出し），或啟用懸掛讓標點溢出行外</td></tr>
+<tr><td>行尾禁則</td><td>「（【〈《『 等左括號不可留在行尾</td><td>把左括號連同其後文字一起推到下一行，避免括號與內容分家</td></tr>
+<tr><td>標點壓縮</td><td>連續標點或行尾標點佔半個字寬</td><td>壓縮開啟時，行尾／相鄰的全形標點以 0.5 em 計寬</td></tr>
+<tr><td>標點懸掛</td><td>行首禁則標點可溢出行外</td><td>懸掛開啟時，行尾禁則標點不計寬，允許微微超出右邊界</td></tr>
+<tr><td>盤古之白</td><td>中文與英文／數字之間加四分之一字寬間距</td><td>混排間距開啟時，中西文交界處自動加 0.25 em</td></tr>
+</tbody></table>
+</section>
+</main>
+<footer>免責聲明：非營利教育用途，教學示意。本頁為中文禁則排版的教學示範，斷行規則為簡化模型，範例文字為示範資料非官方文件，不代表任何出版或印刷標準。</footer>
+<script>
+var NO_LINE_START="、。，．！？；：）】〉》」』…‥ー・,.!?;:%)]}>ゝゞ々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ";
+var NO_LINE_END="「（【〈《『([{<";
+var FULL_PUNCT="、。，．！？；：「」（）〈〉《》『』…—・";
+function isNoLineStart(ch){return!!ch&&NO_LINE_START.indexOf(ch)>=0;}
+function isNoLineEnd(ch){return!!ch&&NO_LINE_END.indexOf(ch)>=0;}
+function isCJK(ch){
+if(!ch)return false;var c=ch.charCodeAt(0);
+return (c>=0x4E00&&c<=0x9FFF)||(c>=0x3400&&c<=0x4DBF)||(c>=0x3040&&c<=0x30FF)||(c>=0xAC00&&c<=0xD7AF);
+}
+function isAlnum(ch){return!!ch&&/[A-Za-z0-9]/.test(ch);}
+function charWidth(ch){
+if(!ch)return 0;
+if(ch===" "||ch==="　")return ch==="　"?1:0.25;
+if(isCJK(ch))return 1;
+if(FULL_PUNCT.indexOf(ch)>=0)return 1;
+if(isAlnum(ch))return /[0-9]/.test(ch)?0.55:0.5;
+return 0.5; // halfwidth punctuation etc.
+}
+/* width of a line in em, honouring compression / hanging / pangu spacing */
+function measureWidth(line,opts){
+opts=opts||{};
+var compress=opts.compression!==false, hang=!!opts.hanging, pangu=opts.mixedSpacing!==false;
+var w=0;
+for(var i=0;i<line.length;i++){
+var ch=line[i], cw=charWidth(ch);
+var isPunct=FULL_PUNCT.indexOf(ch)>=0;
+if(isPunct&&compress&&(i===line.length-1||FULL_PUNCT.indexOf(line[i+1])>=0)) cw=0.5;
+if(isPunct&&hang&&i===line.length-1&&isNoLineStart(ch)) cw=0;
+w+=cw;
+if(pangu&&i+1<line.length){
+var a=line[i],b=line[i+1];
+if((isCJK(a)&&isAlnum(b))||(isAlnum(a)&&isCJK(b))) w+=0.25;
+}
+}
+return Math.round(w*1000)/1000;
+}
+function applyPangu(text){
+return String(text)
+.replace(/([\u4e00-\u9fff\u3400-\u4dbf])([A-Za-z0-9])/g,"$1 $2")
+.replace(/([A-Za-z0-9])([\u4e00-\u9fff\u3400-\u4dbf])/g,"$1 $2");
+}
+/* tokenise: latin words / numbers stay whole, everything else single char */
+function tokenize(text){
+var units=[],i=0;
+while(i<text.length){
+var ch=text[i];
+if(/[A-Za-z0-9]/.test(ch)){
+var j=i;while(j<text.length&&/[A-Za-z0-9'’\-.]/.test(text[j])&&!(text[j]==="."&&!/[0-9]/.test(text[j+1]||"")))j++;
+units.push(text.slice(i,j));i=j;
+}else{units.push(ch);i++;}
+}
+return units;
+}
+function splitTail(cur){
+// tail = last non-no-start char + everything after it (trailing closing punct),
+// also pulling any opening brackets before it so head never ends with one.
+var idx=-1;
+for(var i=cur.length-1;i>=0;i--){ if(!isNoLineStart(cur[i])&&cur[i]!==" "){idx=i;break;}}
+if(idx<=0) return null;
+var start=idx;
+while(start>0&&isNoLineEnd(cur[start-1])) start--;
+if(start<=0) return null;
+return {head:cur.slice(0,start).replace(/ +$/,""),tail:cur.slice(start)};
+}
+/*
+breakLines(text, maxWidthEm, opts) -> array of line strings.
+opts: {kinsoku=true, compression=true, hanging=false, mixedSpacing=true}
+Guarantees (kinsoku on, maxWidth>=4): no line starts with closing punctuation,
+no line ends with an opening bracket, every line measures <= maxWidth
+(except a single unbreakable unit longer than the line, which is hard-split).
+*/
+function breakLines(text,maxWidth,opts){
+opts=opts||{};
+var kinsoku=opts.kinsoku!==false;
+maxWidth=Math.max(2,+maxWidth||18);
+var lines=[];
+String(text==null?"":text).split(/\n/).forEach(function(para){
+if(para.trim()===""){return;}
+var units=tokenize(para), cur="";
+function pushCur(){ var t=cur.replace(/ +$/,""); if(t)lines.push(t); cur="";}
+units.forEach(function(u){
+if(u===" "&&cur==="")return;
+// hard-split an over-long latin word
+while(u.length>1&&measureWidth(u,opts)>maxWidth&&!/[\u4e00-\u9fff]/.test(u)){
+var room=maxWidth-measureWidth(cur,opts), take=Math.max(1,Math.floor(room/0.5));
+if(take>=u.length)break;
+cur+=u.slice(0,take);pushCur();u=u.slice(take);
+}
+var cand=cur+u;
+if(cur===""||measureWidth(cand,opts)<=maxWidth){cur=cand;return;}
+/* cand overflows */
+if(kinsoku&&isNoLineStart(u[0])){
+// compression/hanging already reflected in measureWidth; if still over,
+// move the tail of cur down together with the punctuation.
+var sp=splitTail(cur);
+if(sp){lines.push(sp.head);cur=sp.tail+u;return;}
+cur=cand;return; // degenerate tiny width: keep punctuation attached
+}
+if(kinsoku&&isNoLineEnd(cur[cur.length-1])){
+var k=cur.length;
+while(k>0&&isNoLineEnd(cur[k-1]))k--;
+if(k>0){var head=cur.slice(0,k).replace(/ +$/,""),open=cur.slice(k);
+if(head)lines.push(head);cur=open+u.replace(/^ +/,"");return;}
+}
+pushCur();
+cur=u.replace(/^ +/,"");
+});
+pushCur();
+});
+return lines;
+}
+function breakLinesDetailed(text,maxWidth,opts){
+return breakLines(text,maxWidth,opts).map(function(line){
+return {text:line,width:measureWidth(line,opts),
+startsWithClosing:isNoLineStart(line[0]),
+endsWithOpening:isNoLineEnd(line[line.length-1]),
+overflow:measureWidth(line,opts)>maxWidth+1e-9};
+});
+}
+function countViolations(lines){
+var v=0;
+lines.forEach(function(l){
+var t=typeof l==="string"?l:l.text;
+if(isNoLineStart(t[0]))v++;
+if(isNoLineEnd(t[t.length-1]))v++;
+});
+return v;
+}
+
+/* ---------- UI ---------- */
+var SAMPLES=[
+"清晨的市場還帶著露水，賣菜的阿婆把一把把青江菜排得整整齊齊。她說：「天氣一冷，菜就甜。」我買了兩把，又在轉角買了熱豆漿。街道慢慢醒來，機車聲、吆喝聲、收音機裡的新聞聲，交織成這座城市最日常的交響樂。排版也是如此：看似不起眼的規則，決定了閱讀時眼睛是否安穩。",
+"他推開門，低聲說：「你來了。」她點點頭，答道：「嗯，等很久了嗎？」桌上放著一封信，信封上寫著（請勿拆封）四個字。他笑了笑：「這是給你的，『驚喜』總要留到最後。」窗外雨聲漸大，兩個人都沒有說話——有些話，不必說出口，也已經懂了。",
+"這次改版把 API 回應時間從 320ms 降到 95ms，並導入 TypeScript 與 Vite 建置流程。文件寫道：使用 npm install 安裝後，執行 npm run dev 即可啟動。設計師提醒，中文與 English 混排時，數字 2026 與單位之間也要留意間距，否則版面看起來會「擠成一團」，閱讀體驗大打折扣。"
+];
+var state={text:SAMPLES[0],width:18,fontSize:18,kinsoku:true,compression:true,hanging:false,mixedSpacing:true};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function opts(){return {kinsoku:state.kinsoku,compression:state.compression,hanging:state.hanging,mixedSpacing:state.mixedSpacing};}
+function highlight(line){
+return esc(line).split("").map(function(ch){
+return (FULL_PUNCT.indexOf(ch)>=0)?'<span class="punct">'+ch+'</span>':ch;
+}).join("");
+}
+function render(){
+$("widthVal").textContent=state.width+" em";
+$("fontVal").textContent=state.fontSize+" px";
+var o=opts(), detailed=breakLinesDetailed(state.text,state.width,o);
+var naive=breakLines(state.text,state.width,{kinsoku:false,compression:state.compression,hanging:false,mixedSpacing:state.mixedSpacing});
+$("output").style.fontSize=state.fontSize+"px";
+$("output").innerHTML=detailed.map(function(d){
+var bad=d.startsWithClosing||d.endsWithOpening||d.overflow;
+var pct=Math.min(100,d.width/state.width*100);
+return '<div class="tline'+(bad?" bad":"")+'"><span class="txt">'+highlight(d.text)+'</span>'
++'<span class="bar"><i style="width:'+pct+'%"></i></span>'
++'<span class="w">'+d.width.toFixed(2)+' / '+state.width+' em'+(d.startsWithClosing?" ⚠️行首禁則":"")+(d.endsWithOpening?" ⚠️行尾禁則":"")+(d.overflow?" ⚠️超寬":"")+'</span></div>';
+}).join("")||'<p>（無內容）</p>';
+var viol=countViolations(detailed.map(function(d){return d.text;}));
+$("stats").innerHTML=
+'<div><b>'+detailed.length+'</b><span>總行數</span></div>'
++'<div><b style="color:'+(viol?"var(--bad)":"var(--ok)")+'">'+viol+'</b><span>禁則違規（目前設定）</span></div>'
++'<div><b>'+countViolations(naive)+'</b><span>天真斷行的違規數</span></div>'
++'<div><b>'+state.text.length+'</b><span>字元數</span></div>';
+}
+function bind(){
+$("input").value=state.text;
+$("input").addEventListener("input",function(e){state.text=e.target.value;render();});
+Array.prototype.forEach.call(document.querySelectorAll("[data-sample]"),function(b){
+b.addEventListener("click",function(){state.text=SAMPLES[+b.getAttribute("data-sample")];$("input").value=state.text;render();});
+});
+$("widthRange").addEventListener("input",function(e){state.width=+e.target.value;render();});
+$("fontRange").addEventListener("input",function(e){state.fontSize=+e.target.value;render();});
+$("optKinsoku").addEventListener("change",function(e){state.kinsoku=e.target.checked;render();});
+$("optCompress").addEventListener("change",function(e){state.compression=e.target.checked;render();});
+$("optHang").addEventListener("change",function(e){state.hanging=e.target.checked;render();});
+$("optPangu").addEventListener("change",function(e){state.mixedSpacing=e.target.checked;render();});
+}
+bind(); render();
+
+window.__app={breakLines:breakLines,breakLinesDetailed:breakLinesDetailed,measureWidth:measureWidth,
+charWidth:charWidth,isNoLineStart:isNoLineStart,isNoLineEnd:isNoLineEnd,isCJK:isCJK,
+applyPangu:applyPangu,tokenize:tokenize,countViolations:countViolations,
+NO_LINE_START:NO_LINE_START,NO_LINE_END:NO_LINE_END,SAMPLES:SAMPLES,state:state};
+</script>
+</body>
+</html>
